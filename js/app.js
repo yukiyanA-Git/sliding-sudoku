@@ -7,7 +7,10 @@ function initApp() {
   let audio = new SoundEffects();
   let currentDifficulty = 'normal';
   let timerInterval = null;
-  let gameStartTime = 0;
+  let timerStarted = false;
+  let isTimerPaused = false;
+  let accumulatedMs = 0;
+  let resumeTimestamp = 0;
   let elapsedSeconds = 0;
   let selectedNumber = null;
   let isConflictHintActive = false;
@@ -92,8 +95,7 @@ function initApp() {
       submitRankingBtn.disabled = false;
       submitRankingBtn.innerHTML = '<span>登録</span>';
     }
-    stopTimer();
-    startTimer();
+    resetTimer();
 
     buildBoardDOM();
     updateDifficultyRestrictions();
@@ -193,6 +195,7 @@ function initApp() {
         if (neighbor && neighbor.type === 'movable') {
           const success = board.slideTile(d.r, d.c, d.dir);
           if (success) {
+            startTimerIfNeeded();
             audio.playSlide();
             syncTilePositions();
             updateUI();
@@ -452,6 +455,7 @@ function initApp() {
 
           const success = board.slideTile(drag.targetR, drag.targetC, finalDir);
           if (success) {
+            startTimerIfNeeded();
             audio.playSlide();
             syncTilePositions();
             updateUI();
@@ -585,25 +589,85 @@ function initApp() {
   }
 
   /**
-   * タイマー管理
+   * タイマー管理（最初の1手で開始、モーダル表示中は一時停止、リセットで初期化）
    */
-  function startTimer() {
-    stopTimer();
-    gameStartTime = Date.now();
-    elapsedSeconds = 0;
-    timerInterval = setInterval(() => {
-      elapsedSeconds = Math.max(1, Math.floor((Date.now() - gameStartTime) / 1000));
-      const m = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
-      const s = String(elapsedSeconds % 60).padStart(2, '0');
-      timerVal.textContent = `${m}:${s}`;
-    }, 1000);
+  function updateTimerDisplay(totalMs) {
+    elapsedSeconds = Math.floor(totalMs / 1000);
+    const m = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+    const s = String(elapsedSeconds % 60).padStart(2, '0');
+    timerVal.textContent = `${m}:${s}`;
   }
 
-  function stopTimer() {
+  function startTimerInterval() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+    }
+    timerInterval = setInterval(() => {
+      if (!timerStarted || isTimerPaused) return;
+      const totalMs = accumulatedMs + (Date.now() - resumeTimestamp);
+      updateTimerDisplay(totalMs);
+    }, 250);
+  }
+
+  function startTimerIfNeeded() {
+    if (board && board.isCompleted) return;
+    if (!timerStarted) {
+      timerStarted = true;
+      isTimerPaused = false;
+      accumulatedMs = 0;
+      resumeTimestamp = Date.now();
+      updateTimerDisplay(0);
+      startTimerInterval();
+    } else if (isTimerPaused) {
+      resumeTimer();
+    }
+  }
+
+  function pauseTimer() {
+    if (!timerStarted || isTimerPaused || (board && board.isCompleted)) return;
+    accumulatedMs += Date.now() - resumeTimestamp;
+    isTimerPaused = true;
     if (timerInterval) {
       clearInterval(timerInterval);
       timerInterval = null;
     }
+    updateTimerDisplay(accumulatedMs);
+  }
+
+  function resumeTimer() {
+    if (!timerStarted || !isTimerPaused || (board && board.isCompleted)) return;
+    const isAnyInfoModalOpen =
+      (helpModal && helpModal.classList.contains('active')) ||
+      (rankingModal && rankingModal.classList.contains('active'));
+    if (isAnyInfoModalOpen) return;
+    isTimerPaused = false;
+    resumeTimestamp = Date.now();
+    startTimerInterval();
+  }
+
+  function stopTimer() {
+    if (timerStarted && !isTimerPaused) {
+      accumulatedMs += Date.now() - resumeTimestamp;
+      updateTimerDisplay(accumulatedMs);
+      isTimerPaused = true;
+    }
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+  }
+
+  function resetTimer() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    timerStarted = false;
+    isTimerPaused = false;
+    accumulatedMs = 0;
+    resumeTimestamp = 0;
+    elapsedSeconds = 0;
+    if (timerVal) timerVal.textContent = '00:00';
   }
 
   /**
@@ -748,12 +812,12 @@ function initApp() {
    * リセット（初期シャッフル直後の状態に復帰）
    */
   function resetGame() {
-    if (board.moveHistory.length === 0) return;
     while (board.moveHistory.length > 0) {
       board.undo();
     }
     board.redoHistory = [];
     board.moveCount = 0;
+    resetTimer();
     audio.playSlide();
     syncTilePositions();
     updateUI();
@@ -782,6 +846,7 @@ function initApp() {
 
   redoBtn.addEventListener('click', () => {
     if (board.redo()) {
+      startTimerIfNeeded();
       audio.playSlide();
       syncTilePositions();
       updateUI();
@@ -945,6 +1010,7 @@ function initApp() {
    * ランキングモーダルの表示
    */
   async function openRankingModal(preferredDiff = null) {
+    pauseTimer();
     if (preferredDiff) {
       currentRankingFilter.difficulty = preferredDiff;
       rankDiffBtns.forEach(b => {
@@ -1097,10 +1163,14 @@ function initApp() {
   });
 
   // モーダル開閉
-  helpBtn.addEventListener('click', () => helpModal.classList.add('active'));
+  helpBtn.addEventListener('click', () => {
+    pauseTimer();
+    helpModal.classList.add('active');
+  });
   document.querySelectorAll('.close-modal').forEach(btn => {
     btn.addEventListener('click', () => {
       document.getElementById(btn.dataset.target).classList.remove('active');
+      resumeTimer();
     });
   });
 

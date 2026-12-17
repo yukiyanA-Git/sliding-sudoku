@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>プライバシーポリシー ＆ 免責事項 | 動くナンプレ（NumPre Shift）</title>
+  <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/app-icon-192.png">
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-surface: #151d2f;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-light: rgba(255, 255, 255, 0.1);
+      --accent: #60a5fa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: radial-gradient(circle at 50% 10%, #1e293b 0%, var(--bg-main) 100%);
+      color: var(--text-main);
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+      min-height: 100vh;
+      padding: 32px 16px;
+      line-height: 1.8;
+    }
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+      background: rgba(21, 29, 47, 0.9);
+      border: 1px solid var(--border-light);
+      border-radius: 16px;
+      padding: 32px 28px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+    }
+    .header-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-light);
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .back-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .back-link:hover { text-decoration: underline; }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 16px;
+      color: #ffffff;
+    }
+    h2 {
+      font-size: 1.05rem;
+      margin-top: 24px;
+      margin-bottom: 8px;
+      color: #93c5fd;
+      border-left: 3px solid var(--accent);
+      padding-left: 10px;
+    }
+    p, li {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      margin-bottom: 10px;
+    }
+    ul {
+      padding-left: 20px;
+      margin-bottom: 12px;
+    }
+    a { color: var(--accent); }
+    footer {
+      margin-top: 32px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-light);
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <nav class="header-nav">
+      <a href="./" class="back-link">← 動くナンプレ（NumPre Shift）に戻る</a>
+      <a href="terms.html" class="back-link">利用規約を見る →</a>
+    </nav>
+
+    <h1>プライバシーポリシー ＆ 免責事項</h1>
+    <p>yukiyanArt（以下「当方」）は、Webアプリ「動くナンプレ（NumPre Shift）」（以下「本サービス」）における利用者の情報の取り扱いおよび免責事項について、以下の通り定めます。</p>
+
+    <h2>1. 取得する情報と利用目的</h2>
+    <ul>
+      <li><strong>オンラインランキング登録情報</strong>：クリア時に任意のプレイヤー名（ニックネーム）を登録いただいた場合、プレイヤー名・クリア手数・クリアタイム・難易度・ヒント使用有無・達成日時を Firebase Cloud Firestore に保存し、ランキング表示のために利用します。</li>
+      <li><strong>ブラウザのローカル保存（localStorage）</strong>：入力されたプレイヤー名を次回入力の手間を省くためにブラウザ内へ保存します。なお、パズルの盤面進行状況はサーバーおよびブラウザに保存されず、再読み込み時にリセットされます。</li>
+      <li><strong>アクセス解析・広告配信</strong>：本サービスの品質向上および運営のため、将来的に Google Analytics 等のアクセス解析ツールや広告配信サービスを利用する場合があります。その際、Cookie 等を通じて匿名化されたトラフィックデータが収集されることがあります。</li>
+    </ul>
+
+    <h2>2. 個人情報の第三者提供</h2>
+    <p>当方は、法令に基づく場合を除き、利用者の同意なく個人を特定できる情報を第三者に提供しません。ランキングに登録するプレイヤー名は公開情報として扱われるため、本名や個人情報を含めないようご注意ください。</p>
+
+    <h2>3. 外部サービスとの連携</h2>
+    <p>本サービスはランキングデータの保存に Google LLC が提供する Firebase（Cloud Firestore / Firebase Hosting）を利用しています。Firebase におけるデータ取り扱いは Google のプライバシーポリシーに準拠します。</p>
+
+    <h2>4. 免責事項</h2>
+    <ul>
+      <li>本サービスの利用により生じた損害や不利益について、当方は一切の責任を負いません。</li>
+      <li>本サービスの内容、ランキングデータ、公開URL等は、事前の予告なく変更、一時停止、または終了する場合があります。</li>
+    </ul>
+
+    <h2>5. お問い合わせ</h2>
+    <p>本ポリシーや本サービスに関するお問い合わせ・不具合報告は、公式窓口 <a href="https://yukiyanart-feedback-hub.web.app/?app_id=numpre_shift" target="_blank" rel="noopener noreferrer">yukiyanArt Feedback &amp; Release Hub（動くナンプレ掲示板）</a> よりご連絡ください。</p>
+
+    <footer>
+      制定日: 2026年12月17日 ／ © 2026 yukiyanArt. All rights reserved.
+    </footer>
+  </main>
+</body>
+</html>

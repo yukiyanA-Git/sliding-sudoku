@@ -462,7 +462,7 @@ class SlidingBoard {
     }
 
     this.redoHistory.push(moves);
-    this.moveCount++;
+    this.moveCount = Math.max(0, this.moveCount - 1);
     return true;
   }
 
